@@ -10,6 +10,8 @@ export default function Register() {
                 <span className='text-2xl uppercase font-black'>swarm</span>
 
                 <form className='flex flex-col gap-2 w-60 md:w-100 '>
+
+                    
                     {/* company name  */}
                     <div>
                         <label
@@ -54,11 +56,10 @@ export default function Register() {
                         <div className='flex'>
                             <select name="" id="" className='outline-none border border-white/10 bg-[#07111d] px-3 w-19 
                             rounded-3xl'>
-                                <option value="+91 IN / IND">+91    IN / IND</option>
-                                <option value="+81 JP / JPN">+81    JP / JPN</option>
-                                <option value="+1 US / USA">+1  US / USA</option>
-                                <option value="+971 AE / ARE">+971  AE / ARE</option>
-                                <option value="+44 GB / GBR">+44    GB / GBR</option>
+                                <option value="+91">+91 🇮🇳</option>
+                                <option value="+1">+1 🇺🇸</option>
+                                <option value="+61">+61 🇦🇺</option>
+                                <option value="+81">+81 🇯🇵</option>
                             </select>
                             <input
                                 type='number'
@@ -68,20 +69,6 @@ export default function Register() {
                         </div>
                     </div>
 
-                    {/* company address  */}
-                    <div>
-                        <label
-                            htmlFor="address"
-                            className="por-mono block text-[10px] uppercase tracking-[0.22em] text-white/35"
-                        >
-                            Company address
-                        </label>
-                        <input
-                            type="text"
-                            placeholder='Company address'
-                            className='h-10 w-full bg-[#07111d] pl-5 rounded-3xl border border-white/10 outline-none
-                         placeholder:text-gray-500/50 focus:border-[#f47b20]/60 focus:bg-[#03070c]' />
-                    </div>
                     {/* password  */}
                     <div>
                         <label
@@ -99,7 +86,7 @@ export default function Register() {
                     </div>
 
                     {/* terms&conditoin checker */}
-                    <label className="flex cursor-pointer items-start gap-2.5 pt-1">
+                    <label className="flex cursor-pointer items-start gap-2.5 pt-1 mt-5">
 
                         <input
                             type="checkbox"
@@ -110,10 +97,9 @@ export default function Register() {
                             className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#B42335]"
                         />
 
-                        <span className="por-display text-sm leading-4 text-white/50">
-                            I understand that <span className="text-[#B42335]">PorChatal</span> is designed
-                            around minimal data collection and
-                            private conversations.
+                        <span className="por-display text-sm leading-4 text-white/80">
+                            I agree to <Link className='font-semibold underline text-white'>Terms of Service </Link>
+                            and <Link className='font-semibold underline text-white'>Privacy Policy</Link>
                         </span>
 
                     </label>
@@ -129,8 +115,9 @@ export default function Register() {
 
             </div>
             {/* right */}
-            <div className='h-screen w-[60%] bg-amber-500/10 hidden md:flex'>
-
+            <div className='h-screen w-[60%] p-30 justify-center bg-amber-500/10 hidden flex-col md:flex'>
+                <div>swarm</div>
+                <div className='font-bold text-6xl'>Swarm is a privacy based document verifacation platform</div>
             </div>
         </main>
     )
