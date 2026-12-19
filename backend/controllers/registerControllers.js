@@ -14,14 +14,43 @@ const registercontroller = async (req, res) => {
         }
 
         const newName = compName.trim();
-        const newEmail = compEmail.trim();
-        const newPhone = compPhone.trim();
-        const newPassword = compPassword.trim();
+        const newEmail = compEmail.trim().toLowerCase();
+        const newPhone = compPhone.replace(/[\s()-]/g, "");
+        const newPassword = compPassword;
 
         if (newName.length < 3 || newName.length > 30) {
             return res.status(400).json({
                 success: false,
-                message: "Username must be between 3 and 30 characters"
+                message: "Company name must be between 3 and 30 characters"
+            });
+        }
+
+        // 5. email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (
+            newEmail.length > 254 ||
+            !emailRegex.test(newEmail)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address"
+            });
+        }
+
+        // 5. Phone validation (international format)
+        const phoneRegex = /^\+?[1-9]\d{7,14}$/;
+
+        if (!phoneRegex.test(newPhone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid phone number"
+            });
+        }
+        // password validation
+        if (Buffer.byteLength(newPassword, "utf8") > 72) {
+            return res.status(400).json({
+                success: false,
+                message: "Password is too long"
             });
         }
 
@@ -41,14 +70,14 @@ const registercontroller = async (req, res) => {
         const result = await pool.query(`
             INSERT INTO companies(username, email, contact, password)
             VALUES ($1, $2, $3, $4)
-            RETURNING id, username`, [newName, newEmail, newPhone, hashedPass]);
+            RETURNING id, username email`, [newName, newEmail, newPhone, hashedPass]);
 
         console.log(result.rows[0]);
 
-        const uId = result.rows[0].id;
+        const company = result.rows[0];
 
         const token = jwt.sign(
-            { userId: uId },
+            { userId: company.id },
             process.env.JWT_SECRET,
             {
                 expiresIn: "12h",
@@ -56,23 +85,28 @@ const registercontroller = async (req, res) => {
             }
         )
 
-        const isProduction = process.env.isProduction === 'production';
+        const isProduction = process.env.NODE_ENV === 'production';
 
         res.cookie("we_swarm", token, {
             httpOnly: true,
             secure: isProduction,
-            samesite: isProduction ? 'none' : 'lax',
+            sameSite: isProduction ? 'none' : 'lax',
             maxAge: 12 * 60 * 60 * 1000
         })
 
         return res.status(201).json({
             success: true,
             message: "registration successfull",
+            company: {
+                id: company.id,
+                compName: company.username,
+                compEmail: company.email,
+            }
 
         })
 
     } catch (error) {
-        console.log(error);
+        console.error("Registration error:", error);
 
         if (error.code === "23505") {
             return res.status(409).json({

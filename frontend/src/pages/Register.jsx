@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
-const API_URL = import.meta.env.API_URL;
+const API_URL = import.meta.env.VITE_API_URL;
 
 
 const R = 6.5; // hexagon radius (fills the 40x40 canvas)
@@ -11,50 +11,50 @@ const INK = "#111111";
 
 // [q, row, filled]
 const CELLS = [
-  [0, 0, false],   // center (white)
-  [0, -1, true],   // up
-  [1, -1, true],   // upper right
-  [1, 0, true],    // lower right
-  [0, 1, true],    // down
-  [-1, 1, true],   // lower left
-  [-1, 0, false],  // upper left (white)
+    [0, 0, false],   // center (white)
+    [0, -1, true],   // up
+    [1, -1, true],   // upper right
+    [1, 0, true],    // lower right
+    [0, 1, true],    // down
+    [-1, 1, true],   // lower left
+    [-1, 0, false],  // upper left (white)
 ];
 
 const hexPoints = (cx, cy) =>
-  [
-    [cx + R, cy],
-    [cx + R / 2, cy + H],
-    [cx - R / 2, cy + H],
-    [cx - R, cy],
-    [cx - R / 2, cy - H],
-    [cx + R / 2, cy - H],
-  ]
-    .map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
-    .join(" ");
+    [
+        [cx + R, cy],
+        [cx + R / 2, cy + H],
+        [cx - R / 2, cy + H],
+        [cx - R, cy],
+        [cx - R / 2, cy - H],
+        [cx + R / 2, cy - H],
+    ]
+        .map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
+        .join(" ");
 
 function BrandMark({ size = 36 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden="true"
-    >
-      <g transform="rotate(14 20 20)">
-        {CELLS.map(([q, row, filled]) => (
-          <polygon
-            key={`${q}-${row}`}
-            points={hexPoints(20 + 1.5 * R * q, 20 + 2 * H * (row + q / 2))}
-            fill={filled ? ORANGE : "#FFFFFF"}
-            stroke={INK}
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        ))}
-      </g>
-    </svg>
-  );
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+        >
+            <g transform="rotate(14 20 20)">
+                {CELLS.map(([q, row, filled]) => (
+                    <polygon
+                        key={`${q}-${row}`}
+                        points={hexPoints(20 + 1.5 * R * q, 20 + 2 * H * (row + q / 2))}
+                        fill={filled ? ORANGE : "#FFFFFF"}
+                        stroke={INK}
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                    />
+                ))}
+            </g>
+        </svg>
+    );
 }
 export default function Register() {
 
@@ -68,6 +68,12 @@ export default function Register() {
 
     const [errored, setErrored] = useState("");
 
+    useEffect(()=>{
+        document.title = 'swarm-Registration';
+    },[])
+
+
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -80,8 +86,6 @@ export default function Register() {
             return;
         }
 
-
-        try {
             const company = {
                 compName: companyName,
                 compEmail: companyEmail,
@@ -98,21 +102,21 @@ export default function Register() {
             })
 
             const data = await response.json();
-
+            console.log(data.message);
+            
             if (!response.ok) {
-                throw new Error(
-                    data.message || "Registration failed."
-                );
-            }
-
+                setErrored(data.message || "Registration failed.");
+            }else{
             setErrored("");
             setCompanyName("");
             setCompanyEmail("");
             setCompanyPhone("");
-            setCompanyPassword("");
-        } catch (error) {
+            setCompanyPassword("");  
+            }
 
-        }
+            if (data.success===true) {
+                navigate("/");
+            }
     }
 
 
@@ -123,14 +127,16 @@ export default function Register() {
             <div className='h-screen w-full lg:w-[40%] bg-[#07111d] flex flex-col justify-center items-center'>
 
                 <p className='text-2xl uppercase font-black flex gap-4'>
-                    <BrandMark/>
+                    <BrandMark />
                     swarm
-                    </p>
+                </p>
                 <p className="por-display mb-8 text-sm text-white/55">
                     Create your company account
                 </p>
 
-                <form className='flex w-full max-w-sm flex-col gap-4 px-3 lg:1'>
+                <form
+                    onSubmit={handleSubmit}
+                    className='flex w-full max-w-sm flex-col gap-4 px-3 lg:1'>
 
 
                     {/* company name  */}
